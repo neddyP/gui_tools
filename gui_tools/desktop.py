@@ -2,10 +2,11 @@
 
 Control   the picture, the mouse and keyboard, and the brakes
 Reading   finding windows and the things inside them by name
+Acting    clicking, scrolling and typing, with a report of what came of it
 """
 
-from .reading import Reading
+from .acting import Acting
 
 
-class Desktop(Reading):
+class Desktop(Acting):
     pass

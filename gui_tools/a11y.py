@@ -106,18 +106,27 @@ class A11y:
         return None
 
     def wake(self, root: Key, limit=4.0):
-        """Chrome and its relatives build their tree only after someone asks more than the basics."""
-        if any(not path.endswith("/null") for _, path in self._raw_children([root])[0]):
-            return
-        poke = [_ask(root, "Accessible", "GetState"), _ask(root, "Accessible", "GetAttributes"),
-                _ask(root, "Component", "GetAccessibleAtPoint", GLib.Variant("(iiu)", (100, 100, 1)))]  # fmt: skip
-        self._answers(poke)
+        """Chrome and its relatives build their tree only after someone asks more than the basics.
+
+        They also need a moment to fill it after a new page has loaded.
+        """
         end = time.monotonic() + limit
+        if all(path.endswith("/null") for _, path in self._raw_children([root])[0]):
+            self._answers([_ask(root, "Accessible", "GetState"), _ask(root, "Accessible", "GetAttributes"),
+                           _ask(root, "Component", "GetAccessibleAtPoint", GLib.Variant("(iiu)", (100, 100, 1)))])  # fmt: skip
+        else:
+            end = min(end, time.monotonic() + 1.5)
         while time.monotonic() < end:
             pages = self.matches(root, [WEB_PAGE], [SHOWING])
+            if pages is None:  # not a browser
+                return
             if pages and all(self._answers([_property(page, "Accessible", "ChildCount") for page in pages])):
                 return
-            self._sleep(0.1)
+            if pages and all(self.page_address(page).startswith("about:") for page in pages):
+                return
+            if not pages and any(not path.endswith("/null") for _, path in self._raw_children([root])[0]) and time.monotonic() > end - limit + 1.5:
+                return  # awake, but no page is showing
+            self._sleep(0.08)
 
     # ---- reading ----
 

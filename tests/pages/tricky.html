@@ -19,6 +19,7 @@
 <input aria-label="Slow field" id=slow onfocus="if(!this.ok){this.ok=1;this.blur();setTimeout(()=>this.focus(),400)}" oninput="report('slow',{value:this.value})">
 <button onclick="setTimeout(()=>{late.innerHTML='<b role=status>Finished loading</b>'},1500)">Start slow job</button><span id=late></span>
 <button onclick="setTimeout(()=>alert('Surprise!'),150)">Pop up</button>
+<button onclick="setTimeout(()=>{const d=document.createElement('dialog');d.innerHTML='Session expired <input aria-label=Intruder>';document.body.append(d);d.showModal();d.querySelector('input').focus();report('intruded')},4000)">Pop up later</button>
 <shadow-host></shadow-host>
 <div class=sp></div>
 <button id=low onclick="report('low')">Low button</button><div style="height:300px"></div>

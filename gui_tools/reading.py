@@ -172,8 +172,9 @@ class Reading(Control):
             raise ToolError(f"Element {ref} is gone, the window has changed since you read it. Call read_ui again.")
         node = nodes[0]
         view = self._view_of(window_id)
-        for parent in self.a11y.load(self.a11y.ancestors(key)[:1]):
-            node.parent = parent
+        if not node.name.strip():  # its words are in the pieces inside it
+            tree, _ = self.a11y.tree(key, visible_only=False, limit=300)
+            node.children = tree.children if tree else []
         return self._elements(view, [node], force=True)[0]
 
     def press(self, element: Element) -> bool:
@@ -199,8 +200,10 @@ class Reading(Control):
 
     def loading(self, view: "_View") -> bool:
         """Is a web page in this window still loading?"""
-        pages = self.a11y.matches(view.root, [_PAGE], [a11y.SHOWING, a11y.BUSY])
-        return bool(pages)
+        if self.a11y.matches(view.root, [_PAGE], [a11y.SHOWING, a11y.BUSY]):
+            return True
+        buttons = self.a11y.matches(view.root, [43], [a11y.SHOWING]) or []
+        return "Stop" in self.a11y.names(buttons[:12])  # while loading, browsers turn their Reload button into Stop
 
     # ---- how a window's tree maps to the screen ----
 
@@ -311,7 +314,7 @@ class Reading(Control):
         kept: list[tuple[Node, str, bool]] = []
         for node in nodes:
             own_click = (actions.get(node.key) or "").lower() in _OWN_CLICK
-            if self._doubles_parent(node):
+            if self._doubles_parent(node) and not force:
                 continue
             if node.role in _ALWAYS:
                 kept.append((node, _ALWAYS[node.role], True))

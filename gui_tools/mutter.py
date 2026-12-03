@@ -24,7 +24,7 @@ _DISPLAY, _DISPLAY_PATH = "org.gnome.Mutter.DisplayConfig", "/org/gnome/Mutter/D
 BUTTONS = {"left": 272, "right": 273, "middle": 274, "back": 275, "forward": 276}
 _HIDDEN_CURSOR = GLib.Variant("u", 0)
 _NO_KEY = 240  # a key code that no keyboard layout uses
-_CORNER = 80  # real pixels around the top left corner where GNOME's invisible walls can hold the pointer
+_CORNER = 80  # real pixels around the top left corner, where GNOME has invisible walls
 _PIXELS = {"BGRx": "BGRX", "BGRA": "BGRX", "RGBx": "RGBX", "RGBA": "RGBX"}
 
 
@@ -180,10 +180,9 @@ class Session:
         """Put the pointer on a real pixel of a monitor."""
         stream = self._streams[monitor.index]
         if self._free_on != monitor.index:
-            # GNOME puts invisible walls at corners and screen edges. Going through the middle gets past them.
-            # Twice: the first step may only slide along a wall.
-            for _ in range(2):
-                self._send("NotifyPointerMotionAbsolute", "(sdd)", stream, monitor.px_w / 2, monitor.px_h / 2)
+            # A jump out of the top left corner pushes against the wall of GNOME's "hot corner", which holds the
+            # pointer and opens the Activities overview. A small step down first gets past it unnoticed.
+            self._send("NotifyPointerMotionRelative", "(dd)", 0.0, float(_CORNER + 10))
         self._send("NotifyPointerMotionAbsolute", "(sdd)", stream, float(x), float(y))
         self._free_on = None if x < _CORNER and y < _CORNER else monitor.index
 

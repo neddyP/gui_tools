@@ -50,8 +50,9 @@ class OneMonitor(SessionTest):
         monitor = session.monitors[0]
         self.assertEqual((monitor.px_w, monitor.px_h, monitor.primary), (1920, 1080, True))
         self.assertEqual(session.frame(0).size, (1920, 1080))
-        for x, y in ((5, 5), (300, 8), (960, 540), (0, 0), (500, 3), (1915, 1075)):
+        for x, y in ((5, 5), (300, 8), (960, 540), (4, 4), (500, 3), (1915, 1075)):
             self.assertLands(session, monitor, x, y)
+        self.assertFalse(json.loads(self.desktop.extension_call("State"))["overview"], "leaving the corner opened the overview")
 
     def test_picture_shows_what_is_on_screen_now(self):
         session = self.open()
