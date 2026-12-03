@@ -252,7 +252,8 @@ class Web:
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
     def last(self, kind):
-        return next((r for r in reversed(self.reports) if r["kind"] == kind), None)
+        """The newest report of this kind, by when the page sent it: web requests can overtake each other."""
+        return max((r for r in self.reports if r["kind"] == kind), key=lambda r: r["sent"], default=None)
 
     def wait(self, kind, timeout=10):
         return wait_until(lambda: self.last(kind), timeout, f"the page to report {kind!r}, got {self.reports[-5:]}")

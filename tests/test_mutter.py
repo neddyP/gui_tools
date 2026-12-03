@@ -89,16 +89,10 @@ class OneMonitor(SessionTest):
         started = time.monotonic()
         session.quiet(0.15, 2.0, time.sleep)
         self.assertLess(time.monotonic() - started, 0.35)
-        self.desktop.app("recorder", "fullscreen=1")
-        wait_until(lambda: self.desktop.wait_window("Recorder")["fullscreen"], 5, "fullscreen")
-        time.sleep(1)
-        session.key(keys.SUPER, True)
-        session.key(keys.SUPER, False)  # opens the overview with an animation
-        time.sleep(0.1)
-        session.quiet(0.2, 3.0, time.sleep)
-        still = session.frame(0)
-        time.sleep(0.4)
-        self.assertIsNone(screen.changed(still, session.frame(0), session.monitors[0]), "it was still moving")
+        _, events = self.desktop.app("recorder", "animate=1.5")
+        time.sleep(0.3)
+        self.assertTrue(session.quiet(0.25, 6.0, time.sleep))
+        self.assertTrue(events("still"), "it said quiet while the app was still moving")
 
     def test_closing_twice_and_using_it_afterwards(self):
         session = self.open()

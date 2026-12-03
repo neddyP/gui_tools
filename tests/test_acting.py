@@ -175,7 +175,8 @@ class Typing(ActingWeb):
         time.sleep(0.5)
         self.claude.read_ui()
         try:
-            self.claude.type_text("Not SHOUTING", ref=self.ref("Rich editor"), clear=True)
+            report = self.claude.type_text("Not SHOUTING", ref=self.ref("Rich editor"), clear=True)
+            self.assertIn('It now contains "Not SHOUTING"', report)
             wait_until(lambda: self.web.last("rich")["value"].strip() == "Not SHOUTING", 3, f"the text, got {self.web.last('rich')}")
         finally:
             with self.claude.acting(needs_look=False) as hands:

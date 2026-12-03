@@ -44,7 +44,20 @@ def activate(app):
     controller.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
     controller.connect("event", on_event)
     window.add_controller(controller)
-    window.set_child(Gtk.Label(label=options.get("title", "Recorder")))
+    label = Gtk.Label(label=options.get("title", "Recorder"))
+    window.set_child(label)
+
+    def move(widget, clock, start=[None]):  # redraw on every frame for a fixed time, then stand still
+        start[0] = start[0] or clock.get_frame_time()
+        passed = (clock.get_frame_time() - start[0]) / 1e6
+        widget.set_label(f"moving {passed:.3f}")
+        if passed > float(options["animate"]):
+            log("still")
+            return False
+        return True
+
+    if "animate" in options:
+        label.add_tick_callback(move)
     window.connect("notify::is-active", lambda w, _: log("active", on=w.is_active()))
     if options.get("fullscreen") == "1":
         window.fullscreen()
