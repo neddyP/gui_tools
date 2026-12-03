@@ -1,0 +1,10 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Canvas page</title><script src=report.js></script><style>body{margin:0}</style>
+<canvas id=c width=1200 height=700></canvas>
+<script>
+// A picture with nothing for the accessibility bus to find: only pixels help here.
+const spots = {green: [1010, 93], purple: [211, 533], orange: [655, 317], teal: [1131, 611], red: [77, 141]}, g = c.getContext('2d');
+g.fillStyle = '#eee'; g.fillRect(0, 0, 1200, 700);
+for (const [colour, [x, y]] of Object.entries(spots)) { g.fillStyle = colour; g.fillRect(x, y, 18, 18); }
+c.onclick = e => { const hit = Object.entries(spots).find(([, [x, y]]) => e.offsetX >= x && e.offsetX < x + 18 && e.offsetY >= y && e.offsetY < y + 18);
+  report('canvas', {hit: hit ? hit[0] : 'missed', x: e.offsetX, y: e.offsetY}); };
+</script>

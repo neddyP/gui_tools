@@ -23,6 +23,7 @@ _DISPLAY, _DISPLAY_PATH = "org.gnome.Mutter.DisplayConfig", "/org/gnome/Mutter/D
 
 BUTTONS = {"left": 272, "right": 273, "middle": 274, "back": 275, "forward": 276}
 _HIDDEN_CURSOR = GLib.Variant("u", 0)
+WARM_UP = 0.06  # seconds apps get to notice the new mouse
 _NO_KEY = 240  # a key code that no keyboard layout uses
 _CORNER = 80  # real pixels around the top left corner, where GNOME has invisible walls
 _PIXELS = {"BGRx": "BGRX", "BGRA": "BGRX", "RGBx": "RGBX", "RGBA": "RGBX"}
@@ -215,7 +216,7 @@ class Session:
             self._send("NotifyPointerMotionRelative", "(dd)", 0.0, 0.0)
             self._send("NotifyKeyboardKeycode", "(ub)", _NO_KEY, True)
             self._send("NotifyKeyboardKeycode", "(ub)", _NO_KEY, False)
-        time.sleep(0.06)
+        time.sleep(WARM_UP)
 
     @property
     def caps_lock(self) -> bool:

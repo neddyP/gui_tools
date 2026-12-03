@@ -107,6 +107,7 @@ export default class GuiToolsExtension extends Extension {
                 active: brakes.active,
                 paused: brakes.paused,
                 controller: brakes.label,
+                hands: brakes.hands,
                 human_idle_ms: brakes.humanIdle,
                 pill: this._indicator.rect,
                 pointer: global.get_pointer(),

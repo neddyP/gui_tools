@@ -102,14 +102,29 @@ class Control:
         try:
             self._session = Session(self.bus, hands=True)
             self.shell.armed()
-            self.shell.learn(True)
-            self._session.warm_up()
-            self.shell.learn(False)
+            self._introduce_hands(self._session)
         except (SessionClosed, Refused, Missing):
             self._release()
             self._explain_lost_control()
         self._stay_awake(True)
         return self._session
+
+    def _introduce_hands(self, session: Session):
+        """Let the extension learn which mouse and keyboard are ours, so it can tell them from the user's.
+
+        GNOME reports them when it gets around to it, which takes longer when it is busy. So this waits for
+        both instead of trusting a fixed delay. Otherwise our own hand would look like the user's and pause us.
+        """
+        self.shell.learn(True)
+        for _ in range(10):
+            session.warm_up()
+            for _ in range(10):
+                if self.shell.state()["hands"] >= 2:
+                    self.shell.learn(False)
+                    return
+                self.guard.sleep(0.02)
+        self._release()
+        raise ToolError("GNOME did not recognise the mouse and keyboard in time. It may be very busy. Try again in a moment.")
 
     def _explain_lost_control(self):
         """The control session died under us. Say why, if we can find out."""

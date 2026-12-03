@@ -71,6 +71,11 @@ export class Brakes {
         return this._controller?.paused ?? false;
     }
 
+    // How many devices are known to be Claude's own. Mouse and keyboard make two.
+    get hands() {
+        return this._controller?.devices.size ?? 0;
+    }
+
     get label() {
         return this._controller?.label ?? null;
     }

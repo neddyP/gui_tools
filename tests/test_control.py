@@ -8,7 +8,7 @@ import unittest
 
 from gi.repository import Gio, GLib
 
-from gui_tools import bus, desktop, guard, keys
+from gui_tools import bus, desktop, guard, keys, mutter
 from gui_tools.errors import ToolError
 from gui_tools.mcp import Call
 from gui_tools.mutter import SessionClosed
@@ -263,6 +263,31 @@ class FakeScreenSaver:
 
     def _answer(self, _c, _s, _p, _i, _m, _a, invocation):
         invocation.return_value(GLib.Variant("(b)", (self.active,)))
+
+
+class OwnHands(ControlTest):
+    """Claude must never mistake its own hand for the user's."""
+
+    def test_when_gnome_is_busy_and_reports_only_one_of_the_two_devices(self):
+        real, calls = mutter.Session.warm_up, []
+
+        def merged(session):
+            calls.append(1)
+            if len(calls) > 1:
+                return real(session)
+            for down in (True, False):  # only the keyboard is noticed: GNOME merges reports that come too fast
+                session._send("NotifyKeyboardKeycode", "(ub)", mutter._NO_KEY, down)
+            time.sleep(0.1)
+
+        mutter.Session.warm_up = merged
+        self.addCleanup(setattr, mutter.Session, "warm_up", real)
+        self.rest()
+        self.claude.look(0)
+        with self.claude.acting() as hands:
+            for x in range(5):
+                hands.move(hands.monitors[0], 1000 + x, 700)
+                self.claude.guard.sleep(0.03)
+        self.assertFalse(self.state()["paused"])
 
 
 class Locked(ControlTest):
