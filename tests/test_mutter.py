@@ -50,7 +50,7 @@ class OneMonitor(SessionTest):
         monitor = session.monitors[0]
         self.assertEqual((monitor.px_w, monitor.px_h, monitor.primary), (1920, 1080, True))
         self.assertEqual(session.frame(0).size, (1920, 1080))
-        for x, y in ((5, 5), (960, 540), (1915, 1075)):
+        for x, y in ((5, 5), (300, 8), (960, 540), (0, 0), (500, 3), (1915, 1075)):
             self.assertLands(session, monitor, x, y)
 
     def test_picture_shows_what_is_on_screen_now(self):
@@ -71,9 +71,9 @@ class OneMonitor(SessionTest):
             session.button(button, False)
             wait_until(lambda: [e for e in events("release") if e["button"] == number], 2, f"the {button} click")
         session.wheel(0, 2)
-        session.wheel(-1, 0)
+        session.wheel(0, -1)
         wait_until(lambda: len(events("scroll")) >= 3, 2, "three wheel steps")
-        self.assertEqual([e["direction"] for e in events("scroll")], ["down", "down", "left"])
+        self.assertEqual([e["direction"] for e in events("scroll")], ["down", "down", "up"])
         session.key(keys.SHIFT, True)
         time.sleep(0.02)
         session.key(ord("a"), True)
@@ -89,6 +89,8 @@ class OneMonitor(SessionTest):
         session.quiet(0.15, 2.0, time.sleep)
         self.assertLess(time.monotonic() - started, 0.35)
         self.desktop.app("recorder", "fullscreen=1")
+        wait_until(lambda: self.desktop.wait_window("Recorder")["fullscreen"], 5, "fullscreen")
+        time.sleep(1)
         session.key(keys.SUPER, True)
         session.key(keys.SUPER, False)  # opens the overview with an animation
         time.sleep(0.1)
