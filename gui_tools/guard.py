@@ -117,12 +117,16 @@ class Guard:
     @contextmanager
     def during(self, call: Call):
         """Everything inside belongs to this tool call and ends when the call is cancelled."""
-        self._call = call
+        outer, self._call = self._call, call
         call.on_cancel(self._nudge)
         try:
             yield
         finally:
-            self._call = None
+            self._call = outer
+
+    @property
+    def current_call(self) -> Call:
+        return self._call or Call()
 
     @contextmanager
     def acting(self):

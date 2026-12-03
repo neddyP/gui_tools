@@ -106,9 +106,9 @@ class Acting(Reading):
     # ---- the frame around every action ----
 
     @contextmanager
-    def _action(self, trusts_memory=False, typing=False):
+    def _action(self, trusts_memory=False, typing=False, needs_look=True):
         with self._in_use():
-            with self.acting() as hands:
+            with self.acting(needs_look) as hands:
                 act = _Act(hands, self.windows())
                 if trusts_memory:
                     self._refuse_if_surprised(typing)

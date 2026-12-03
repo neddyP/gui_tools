@@ -177,6 +177,9 @@ class Reading(Control):
             node.children = tree.children if tree else []
         return self._elements(view, [node], force=True)[0]
 
+    def is_password(self, ref: str | None) -> bool:
+        return ref in self._known and self._known[ref][2] == _PASSWORD
+
     def press(self, element: Element) -> bool:
         """Use an element's own action. It works without the mouse, even when something covers it."""
         return self.a11y.press(element.node.key)
