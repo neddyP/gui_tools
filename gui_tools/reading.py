@@ -391,15 +391,15 @@ class Reading(Control):
         return _tidy(next(iter(chosen + words), ""))
 
     def _inner_texts(self, node: Node) -> list[str]:
-        """The pieces of a date field: month / day / year."""
+        """The pieces of a date field: month / day / year. A part nobody has filled in shows as --."""
         tree, _ = self.a11y.tree(node.key)
         nodes = [n for n in _walk(tree)] if tree else []
-        spins = [n for n in nodes if n.role == 52]
-        texts = dict(zip((n.key for n in spins), self.a11y.texts([n.key for n in spins])))
+        parts = [n for n in nodes if n.role == 52]
+        said = dict(zip((n.key for n in parts), (a.get("valuetext", "") for a in self.a11y.attributes([n.key for n in parts]))))
         pieces = []
         for n in nodes:
-            if n.key in texts:
-                pieces.append(_tidy(texts[n.key] or "") or "--")
+            if n.key in said:
+                pieces.append(said[n.key] if re.fullmatch(r"\d+|[AP]M", said[n.key], re.I) else "--")
             elif n.role == 116 and n.parent and n.parent.role != 52:
                 pieces.append(n.name)
         return pieces

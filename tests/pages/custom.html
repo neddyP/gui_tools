@@ -1,0 +1,17 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Custom widgets</title><script src=report.js></script>
+<style>body{font:16px sans-serif;margin:30px}[role=combobox]{border:1px solid;padding:6px;width:200px}[role=listbox]{border:1px solid;width:200px;list-style:none;padding:0;margin:0}[role=option]{padding:6px}.sr{position:absolute;opacity:0;width:1px;height:1px}.box{display:inline-block;width:18px;height:18px;border:2px solid #555}.sr:checked+.box{background:#36c}</style>
+<p id=l>Fruit</p>
+<div role=combobox tabindex=0 aria-labelledby=l aria-expanded=false id=c onclick="toggle()">Choose...</div>
+<ul role=listbox id=list hidden></ul>
+<p><label><input type=checkbox class=sr onchange="report('styled',{on:this.checked})"><span class=box></span> Styled box</label></p>
+<p><label>Phone <input id=phone oninput="const d=this.value.replace(/\D/g,'').slice(0,10);this.value=d.length>6?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:d;report('phone',{value:this.value})"></label></p>
+<p><label>Meeting <input type=datetime-local oninput="report('meeting',{value:this.value})"></label></p>
+<script>
+function toggle() {
+  const open = list.hidden;
+  setTimeout(() => {
+    list.innerHTML = open ? ['Apple', 'Banana', 'Banana split', 'Cherry'].map(f => `<li role=option onclick="c.textContent='${f}';list.hidden=true;c.setAttribute('aria-expanded',false);report('fruit',{value:'${f}'})">${f}</li>`).join('') : '';
+    list.hidden = !open; c.setAttribute('aria-expanded', open);
+  }, 250);
+}
+</script>
