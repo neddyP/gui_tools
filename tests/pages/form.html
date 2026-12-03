@@ -1,0 +1,23 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Form page</title><script src=report.js></script>
+<style>body{font:16px sans-serif;margin:20px}label{display:block;margin:8px 0}iframe{width:420px;height:110px}.far{margin-top:1500px}</style>
+<h1>Account details</h1>
+<nav aria-label=Main><a href="#home">Home</a> <a href="#billing">Billing</a></nav>
+<form id=f onsubmit="event.preventDefault();const d=Object.fromEntries(new FormData(f));d.file=d.file.name;report('submit',{data:d});document.getElementById('out').textContent='Saved '+d.full">
+<label>Full name <input name=full required></label>
+<label>Email <input name=email type=email placeholder="you@example.com"></label>
+<label>Password <input name=pw type=password></label>
+<label>Country <select name=country><option>Canada<option>France<option>United States</select></label>
+<label><input type=checkbox name=news> Send me news</label>
+<label><input type=radio name=plan value=free checked> Free plan</label>
+<label><input type=radio name=plan value=pro> Pro plan</label>
+<label>Birthday <input type=date name=bday></label>
+<label>Alarm <input type=time name=alarm></label>
+<label>Volume <input type=range name=vol min=0 max=10 value=3></label>
+<label>Seats <input type=number name=seats min=1 max=99 value=1></label>
+<label>Notes <textarea name=notes rows=3 cols=40></textarea></label>
+<label>Attach <input type=file name=file></label>
+<button>Save account</button> <button type=button disabled>Delete account</button>
+</form>
+<p id=out role=status>nothing yet</p>
+<iframe srcdoc="<script src=/report.js></script><button onclick=&quot;report('framed')&quot;>Inside frame</button><input aria-label='Framed field' oninput=&quot;report('framedtext',{value:this.value})&quot;>"></iframe>
+<div class=far><button type=button onclick="report('deep')">Way down here</button></div>

@@ -1,0 +1,7 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Orders dashboard</title><script src=report.js></script>
+<style>body{font:15px sans-serif}td,th{padding:3px 12px;border:1px solid #ccc}</style>
+<h1>Orders</h1><p>Open orders: <b id=count>1500</b></p>
+<table><thead><tr><th>Pick<th>Order<th>Customer<th>Total<th>Action</thead><tbody id=rows></tbody></table>
+<script>
+rows.innerHTML = Array.from({length: 1500}, (_, i) => `<tr><td><input type=checkbox aria-label="Pick ${i}"><td><a href="#${i}">Order #${10000 + i}</a><td>Customer ${i}<td>$${i}.99<td><button onclick="this.textContent='Refunded';report('refund',{order:${10000 + i}})">Refund ${i}</button></tr>`).join('');
+</script>
