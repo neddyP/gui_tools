@@ -147,6 +147,20 @@ class AppsAndWindows(ServerTest):
         self.assertTrue(self.desktop.wait_window("Text Editor")["maximized"])
         self.assertIn("Closed", self.ok("window", action="close", window=window))
 
+    def test_open_type_save_without_needless_looking(self):
+        self.ok("open", target="text editor")
+        self.ok("type_text", text="Dear diary,\nünï 😀")
+        self.ok("press_key", keys="ctrl+s")
+        target = self.desktop.root / "home/diary é.txt"
+        self.assertIn("Saved as", self.ok("choose_file", path=str(target)))
+        self.assertEqual(target.read_text().strip(), "Dear diary,\nünï 😀")
+
+    def test_the_activities_overview_is_called_by_its_name(self):
+        self.ok("screenshot")
+        self.assertIn("Activities overview", self.ok("press_key", keys="super"))
+        self.assertIn("Activities overview", self.ok("read_ui"))
+        self.ok("press_key", keys="Escape")
+
     def test_open_a_file_with_a_chosen_app(self):
         note = self.desktop.root / "home/a note.txt"
         note.write_text("hello")

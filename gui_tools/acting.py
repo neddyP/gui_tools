@@ -67,15 +67,16 @@ class Acting(Reading):
             return ""
         focus = self._focus_or_none()
         self._told_focus = focus and focus.node.key
+        self.guard.looked()
         return f"In front: {where}." + (f" Focus: {self._short(focus)}." if focus else "")
 
     def _front(self) -> tuple[int | str | None, str]:
         """What is on top, as an id to compare and as words."""
         state = self.shell.state()
-        if state["modal"]:
-            return "dialog", "a GNOME system dialog, on top of all windows"
         if state["overview"]:
             return "overview", "GNOME's Activities overview, on top of all windows (Escape closes it)"
+        if state["modal"]:
+            return "dialog", "a GNOME system dialog, on top of all windows"
         window = next((w for w in self.shell.windows() if w.focused), None)
         if window is None:
             return None, "no window"

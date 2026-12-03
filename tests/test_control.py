@@ -73,9 +73,10 @@ class Taking(ControlTest):
 
     def test_it_must_look_before_it_touches(self):
         self.rest()
-        with self.assertRaises(guard.MustLook):
+        with self.assertRaises(guard.MustLook) as caught:
             with self.claude.acting():
                 pass
+        self.assertNotIn("user used", str(caught.exception), "do not blame the user when Claude simply never looked")
         self.claude.look(0)
         with self.claude.acting():
             pass

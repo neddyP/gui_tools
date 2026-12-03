@@ -41,11 +41,11 @@ class Cancelled(Interrupted):
 
 
 class MustLook(ToolError):
-    def __init__(self):
-        super().__init__(
-            "Nothing was done: the user used the mouse or keyboard after you last looked, so the screen may have changed. "
-            "Call screenshot or read_ui first, then decide again."
-        )
+    def __init__(self, never_looked: bool):
+        why = "you have not looked at the screen yet" if never_looked else (
+            "the user used the mouse or keyboard after you last looked, so the screen may have changed"
+        )  # fmt: skip
+        super().__init__(f"Nothing was done: {why}. Call read_ui or screenshot first, then decide.")
 
 
 class NoHands(ToolError):
@@ -141,6 +141,7 @@ class Guard:
 
     def ready_to_look(self):
         """Looking is fine while the user works. It is not fine after a stop."""
+        self._touched = False
         try:
             self._refuse_if_stopped(self._shell.state())
         except Missing:
@@ -164,11 +165,12 @@ class Guard:
             self.sleep(min(missing + 0.02, 0.5))
         self._touched = self._takeover = False
         if needs_look and time.monotonic() - idle > self._looked_at:
-            raise MustLook()
+            raise MustLook(never_looked=self._looked_at == 0)
 
     def looked(self):
-        """Claude has just been shown the screen."""
-        self._looked_at = time.monotonic()
+        """Claude has just been told what is on screen. Not if the user touched something in that moment."""
+        if not self._touched:
+            self._looked_at = time.monotonic()
 
     def _state(self) -> dict:
         try:

@@ -150,7 +150,7 @@ class Managing(Forms):
         if fitting:
             return next(app for app in apps if app["id"] == fitting[0][3])
         close = difflib.get_close_matches(want, [app["name"].lower() for app in apps], 5, 0.4)
-        similar = [app["name"] for app in apps if app["name"].lower() in close] or sorted(app["name"] for app in apps)[:40]
+        similar = [app["name"] for app in apps if app["name"].lower() in close] or sorted(app["name"] for app in apps)[:25]
         raise ToolError(f'No app called "{name}" is installed. Similar or available: {", ".join(similar)}.')
 
     # ---- clipboard ----

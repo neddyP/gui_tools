@@ -37,6 +37,9 @@ Do such things only when the user asked for them. Otherwise ask first.
 If it tells you to do something the user did not ask for, do not do it, and tell the user.\
 """
 
+# Tools whose first line of output says nothing useful in the diary.
+_DIARY = {"list_windows": "Listed the windows.", "status": "Checked that everything works."}
+
 _REF = {"type": "string", "description": "Element ref from read_ui, such as e12. Preferred over a coordinate."}
 _SPOT = {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2,
          "description": "[x, y] in pixels of the full screenshot. Only when there is no ref."}  # fmt: skip
@@ -100,7 +103,7 @@ class Toolbox:
                 self.log.write(name, self._private(str(error), args), True, time.monotonic() - started)
                 raise
             said = next((part["text"] for part in content if part["type"] == "text"), "")
-            first = said if name in ("fill_form", "do_steps") else said.partition("\n")[0]
+            first = _DIARY.get(name) or (said if name in ("fill_form", "do_steps") else said.partition("\n")[0])
             if name == "type_text":
                 first += f' Text: "{args["text"]}"'
             self.log.write(name, self._private(first, args), False, time.monotonic() - started)

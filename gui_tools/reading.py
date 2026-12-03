@@ -220,7 +220,7 @@ class Reading(Control):
                 raise (Locked() if self._is_locked() else NoHands()) from None
         if which == "shell" or state["overview"] or state["modal"]:
             view = self._view_of(None)
-            what = "a GNOME system dialog" if state["modal"] else "GNOME's Activities overview" if state["overview"] else "GNOME itself"
+            what = "GNOME's Activities overview" if state["overview"] else "a GNOME system dialog" if state["modal"] else "GNOME itself"
             return view, f"{what} (top bar, dock, notifications)"
         window = self.window(which)
         heading = f'{self.window_ref(window)} {window.app} "{_tidy(window.title, 100)}"' + ("" if window.focused else " (not in front)")
