@@ -1,0 +1,5 @@
+.gui-tools-pill { font-weight: bold; padding: 0 12px; margin: 4px 0; border-radius: 99px; color: #ffffff; }
+.gui-tools-active { background-color: #c64600; }
+.gui-tools-paused { background-color: #f5c211; color: #241f00; }
+.gui-tools-stopped { background-color: #c01c28; }
+.gui-tools-frame { border: 3px solid #ff7800; }

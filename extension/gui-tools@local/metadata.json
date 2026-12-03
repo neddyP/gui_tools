@@ -1,0 +1,7 @@
+{
+  "uuid": "gui-tools@local",
+  "name": "Claude GUI tools",
+  "description": "Lets the local gui_tools server manage windows, and gives you the brakes: Ctrl+Esc stops Claude, touching the mouse or keyboard pauses it.",
+  "shell-version": ["50"],
+  "version-name": "1.0"
+}
