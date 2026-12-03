@@ -96,8 +96,11 @@ def read_monitors(bus: Bus) -> list[Monitor]:
 
 
 class Session:
-    def __init__(self, bus: Bus, on_closed: Callable[[], None] | None = None):
-        self._bus, self._on_closed = bus, on_closed
+    """hands=False only looks. GNOME then creates no mouse or keyboard at all."""
+
+    def __init__(self, bus: Bus, hands: bool = True, on_closed: Callable[[], None] | None = None):
+        self._bus, self.hands, self._on_closed = bus, hands, on_closed
+        self.outdated = False  # a monitor was added, removed or rescaled since
         self._closed = False
         self._signals = []
         self._pictures: list[_LivePicture] = []
@@ -111,10 +114,15 @@ class Session:
             raise SessionClosed(f"GNOME refused a control session: {error}") from None
 
     def _open(self):
-        self._path = self._bus.call(_REMOTE, _REMOTE_PATH, _REMOTE, "CreateSession")[0]
-        session_id = self._bus.get(_REMOTE, self._path, _REMOTE + ".Session", "SessionId")
-        link = {"remote-desktop-session-id": GLib.Variant("s", session_id)}
+        link = {}
+        if self.hands:
+            self._service = _REMOTE
+            self._path = self._bus.call(_REMOTE, _REMOTE_PATH, _REMOTE, "CreateSession")[0]
+            session_id = self._bus.get(_REMOTE, self._path, _REMOTE + ".Session", "SessionId")
+            link = {"remote-desktop-session-id": GLib.Variant("s", session_id)}
         cast = self._bus.call(_CAST, _CAST_PATH, _CAST, "CreateSession", "(a{sv})", link)[0]
+        if not self.hands:
+            self._service, self._path = _CAST, cast
         nodes, ready = {}, threading.Event()
         self._streams = []
         for monitor in self.monitors:
@@ -128,7 +136,8 @@ class Session:
 
             self._signals.append(self._bus.on_signal(_CAST, _CAST + ".Stream", "PipeWireStreamAdded", stream, added))
             self._streams.append(stream)
-        self._signals.append(self._bus.on_signal(_REMOTE, _REMOTE + ".Session", "Closed", self._path, self._was_closed))
+        self._signals.append(self._bus.on_signal(self._service, self._service + ".Session", "Closed", self._path, self._was_closed))
+        self._signals.append(self._bus.on_signal(_DISPLAY, _DISPLAY, "MonitorsChanged", _DISPLAY_PATH, self._monitors_changed))
         self._send("Start")
         if not ready.wait(5):
             raise SessionClosed("GNOME did not start the screen picture")
@@ -160,7 +169,7 @@ class Session:
         if self._closed:
             raise SessionClosed("the control session has ended")
         try:
-            return self._bus.call(_REMOTE, self._path, _REMOTE + ".Session", method, signature, *args)
+            return self._bus.call(self._service, self._path, self._service + ".Session", method, signature, *args)
         except BusError as error:
             if error.gone:
                 self._was_closed()
@@ -232,8 +241,11 @@ class Session:
     # ---- ending ----
 
     @property
-    def closed(self) -> bool:
-        return self._closed
+    def usable(self) -> bool:
+        return not self._closed and not self.outdated
+
+    def _monitors_changed(self):
+        self.outdated = True
 
     def _was_closed(self, *_):
         if not self._closed:
@@ -246,7 +258,7 @@ class Session:
         if not self._closed and hasattr(self, "_path"):
             self._closed = True
             try:
-                self._bus.call(_REMOTE, self._path, _REMOTE + ".Session", "Stop")
+                self._bus.call(self._service, self._path, self._service + ".Session", "Stop")
             except BusError:
                 pass
         self._closed = True

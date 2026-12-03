@@ -31,6 +31,7 @@ const METHODS = {
     Armed: ['', ''],
     Learn: ['b', ''],
     End: ['', ''],
+    Stop: ['s', ''],  // anyone may stop Claude. Nobody can un-stop it by message
     CommitText: ['s', 'b'],
     ClipboardTypes: ['', 'as'],
     ClipboardGet: ['s', 'ay'],
@@ -123,6 +124,7 @@ export default class GuiToolsExtension extends Extension {
             Armed: (_, sender) => brakes.armed(sender),
             Learn: ([on], sender) => brakes.learn(sender, on),
             End: (_, sender) => brakes.end(sender),
+            Stop: ([reason]) => brakes.stop(reason),
 
             // The route GNOME's on-screen keyboard uses. Works for any character.
             CommitText: ([text]) => {

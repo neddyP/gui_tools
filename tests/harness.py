@@ -108,7 +108,8 @@ class Desktop:
         self.bus = Gio.DBusConnection.new_for_address_sync(
             self.address, flags.AUTHENTICATION_CLIENT | flags.MESSAGE_BUS_CONNECTION, None, None
         )
-        wait_until(lambda: self.owned("org.gnome.Shell"), 30, "gnome-shell to start")
+        for name in ("Shell", "Mutter.DisplayConfig", "Mutter.RemoteDesktop", "Mutter.ScreenCast"):
+            wait_until(lambda: self.owned(f"org.gnome.{name}"), 30, f"gnome-shell to offer {name}")
         if self.extension:
             wait_until(lambda: self.owned("local.GuiTools"), 15, f"our extension to load, see {self.root}/shell.log")
             self.hide_overview()
